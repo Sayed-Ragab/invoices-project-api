@@ -7,20 +7,22 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\sections;
 use App\Models\products;
+use App\Services\productServes;
+use App\Traits\ApiTrait;
 
 class ProductController extends Controller
 {
+    use ApiTrait;
+
+    public function __construct(protected productServes $productserves)
+    {
+        $this->productserves = $productserves;
+    }
     
     public function index()
     {
-       
-        $products = products::all();
-
-        return response()->json([
-        
-            'products'=>$products
-
-        ],200);
+         $sections = $this->productserves->index();
+         return $this->apiResponse($sections, "ok" ,200);
 
     }
 
@@ -38,16 +40,8 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-       $products =  Products::create([
-            'Product_name' => $request->Product_name,
-            'section_id' => $request->section_id,
-            'description' => $request->description,
-        ]);
-
-        return response()->json([
-            'message'=>'product created successfully',
-            'data'=>$products
-        ],201);
+       $products = $this->productserves->store($request);
+        return $this->apiResponse($products,'added success fully',200);
 
     }
 
@@ -77,20 +71,9 @@ class ProductController extends Controller
      */
     public function update(Request $request, $id)
     {
-          $sectionId =  DB::table('sections')->where('id', $request->section_id)->value('id');
-            if (!$sectionId) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Invalid section_id'
-        ], 422);
-    }
-          
-       $update = DB::table('products')->where('id', $id)->update([
-        'product_name' => $request->product_name,
-        'description'  => $request->description,
-        'section_id'   => $sectionId,
-    ]);
-         return response()->json(['success' => true, 'message' => 'update successfully']);
+         
+    $products = $this->productserves->update($request,$id);
+    return $this->apiResponse($products, 'update successfully', 200);
 
 
     }
@@ -103,11 +86,8 @@ class ProductController extends Controller
      */
     public function destroy($id)
     {
-          DB::table('products')->where('id', $id)->delete();
-   
-    return response()->json([
-        'success' => true,
-        'message' => 'delete successfully'
-    ], 200);
+          $destroy = $this->productserves->destroy($id);
+
+        return $this->apiResponse($destroy,'Delete successfully' , 200);
     }
 }

@@ -5,15 +5,21 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\sectionRequest;
 use App\Models\sections;
+use App\Services\sectionServes;
 use App\Traits\ApiTrait;
 use Illuminate\Http\Request;
 
 class sectionController extends Controller
 {
    use ApiTrait;
+
+   public function __construct(protected sectionServes $sectionServes)
+   {
+    $this->sectionServes = $sectionServes;
+   }
     public function index()
     {
-        $sections = sections::all();
+        $sections = $this->sectionServes->index();
          return $this->apiResponse($sections, "ok" ,200);
 
     }
@@ -29,27 +35,14 @@ class sectionController extends Controller
         
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
+    
     public function store(sectionRequest $request)
     {
-        $sections = sections::create([
-            'name'=>$request->name,
-            'note'=>$request->note,
-        ]);
+        $sections = $this->sectionServes->storeSection($request);
         return $this->apiResponse($sections,'added success fully',200);
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
+   
     public function show($id)
     {
         //
@@ -64,24 +57,19 @@ class sectionController extends Controller
  
     public function update(Request $request, $id)
     {
-          $sections = sections::findorfail($id);
 
-        return $this->apiResponse(
-           $sections,
-           'update successfully',
-         200);
+            $sections = $this->sectionServes->storeSection($request);
+
+         
+          return $this->apiResponse($sections , 'update successfully', 200);
       
     }
 
    
     public function destroy($id)
     {
-         $section = sections::findOrFail($id);
-        $section->delete(); 
+            $sections = $this->sectionServes->storeSection($id);
 
-        return $this->apiResponse(
-           $section,
-           'Delete successfully',
-         200);
+        return $this->apiResponse($sections,'Delete successfully' , 200);
     }
 }

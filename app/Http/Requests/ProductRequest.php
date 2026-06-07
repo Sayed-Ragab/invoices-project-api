@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Rules\productRole;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ProductRequest extends FormRequest
@@ -24,7 +25,7 @@ class ProductRequest extends FormRequest
     public function rules()
     {
         return [
-            'product_name' => 'required|string|max:255',
+            'product_name' => 'required|string|max:255' , new productRole,
             'description' => 'nullable|string',
             'section_id' => 'required|exists:sections,id',
 

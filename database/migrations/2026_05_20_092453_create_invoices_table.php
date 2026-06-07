@@ -25,7 +25,7 @@ return new class extends Migration
             $table->decimal('Discount',8,2);
             $table->decimal('Value_VAT',8,2);
             $table->string('Rate_VAT', 999);
-            $table->decimal('Total',8,2);
+            $table->decimal('Total',8,2)->comment("");
             $table->string('Status', 50);
             $table->integer('Value_Status');
             $table->text('note')->nullable();

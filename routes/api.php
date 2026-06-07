@@ -35,7 +35,7 @@ Route::get('/invoices','index');
 Route::get('/invoices/{id}','show');
 Route::post('/invoices','store');
 Route::put('/invoices/{id}','update');
-Route::put('/staus_update/{id}','change_status');
+Route::put('/staus-update/{id}','change_status');
 Route::post('/invoices/archive/{id}', 'archive');
 Route::delete('/invoices/destroy/{id}','destroy');
 Route::get('/print_invoices/{id}','Print_invoice');
