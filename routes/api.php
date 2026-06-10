@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\invoicesArchiveController;
 use App\Http\Controllers\Api\invoicesController;
 use App\Http\Controllers\Api\invoicesDetailsController;
@@ -15,6 +16,13 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
+Route::controller(AuthController::class)->group(function(){
+Route::post('/Register','Register');
+Route::post('/login','login');
+Route::post('/logout','logout');
+});
+
+Route::middleware(['jwt.verify'])->group(function(){
 
 Route::controller(sectionController::class)->group(function(){
 Route::get('/sections','index');
@@ -55,6 +63,6 @@ Route::controller(ReportController::class)->group(function(){
 Route::post('/reports', 'search');
 });
 
-
+});
 
 
