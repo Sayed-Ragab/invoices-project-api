@@ -13,17 +13,17 @@ use Illuminate\Support\Facades\Route;
 
 
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
-});
+
+
+
 Route::controller(AuthController::class)->group(function(){
 Route::post('/Register','Register');
 Route::post('/login','login');
+
+
+
+Route::middleware(['auth:api'])->group(function(){
 Route::post('/logout','logout');
-});
-
-Route::middleware(['jwt.verify'])->group(function(){
-
 Route::controller(sectionController::class)->group(function(){
 Route::get('/sections','index');
 Route::post('/sections','store');
@@ -46,7 +46,7 @@ Route::put('/invoices/{id}','update');
 Route::put('/staus-update/{id}','change_status');
 Route::post('/invoices/archive/{id}', 'archive');
 Route::delete('/invoices/destroy/{id}','destroy');
-Route::get('/print_invoices/{id}','Print_invoice');
+Route::get('/print-invoices/{id}','Print_invoice');
 });
 
 Route::controller(invoicesDetailsController::class)->group(function(){
@@ -55,8 +55,8 @@ Route::get('/invoices/{invoice_number}/{file_name}','open_file');
 
 Route::controller(invoicesArchiveController::class)->group(function(){
    Route::get('/archive', 'index');       
-    Route::put('/restory_archive/{id}', 'update'); 
-    Route::delete('/destroy_archive/{id}', 'destroy'); 
+    Route::put('/restory-archive/{id}', 'update'); 
+    Route::delete('/destroy-archive/{id}', 'destroy'); 
 });
 
 Route::controller(ReportController::class)->group(function(){
@@ -65,4 +65,4 @@ Route::post('/reports', 'search');
 
 });
 
-
+});

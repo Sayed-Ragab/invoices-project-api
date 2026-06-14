@@ -26,7 +26,7 @@ class sectionRequest extends FormRequest
     public function rules()
     {
         return [
-        'name' => ['required|string|max:255',new sectionRole],
+        'name' => ['required','string','max:255'],
          'note' => 'nullable|string',
 
         ];

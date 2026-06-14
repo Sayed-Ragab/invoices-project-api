@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\invoicesRequest;
 use App\Models\invoice_attachments;
 use App\Models\invoices_details;
 use App\Models\invoices;
-use App\Services\InvoicesServes;
+use App\Services\InvoicesServices;
 use App\Traits\ApiTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,7 @@ class invoicesController extends Controller
 {
     use ApiTrait;
 
-public function __construct(protected InvoicesServes $invoiceService) 
+public function __construct(protected InvoicesServices  $invoiceService) 
     {
         $this->invoiceService = $invoiceService;
     }
@@ -34,9 +35,10 @@ public function __construct(protected InvoicesServes $invoiceService)
     }
 
 
-    public function store(Request $request)
+    public function store(invoicesRequest $request)
     {
-        $insret = $this->invoiceService->storeInvoices($request);
+        $insret = $this->invoiceService->storeInvoice($request);
+     
 
         return $this->apiResponse($insret, 'added Successfully', 200);
             

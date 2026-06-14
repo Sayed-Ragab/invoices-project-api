@@ -13,13 +13,14 @@ class sectionController extends Controller
 {
    use ApiTrait;
 
-   public function __construct(protected sectionServes $sectionServes)
+   public function __construct(protected SectionServes $sectionServes)
    {
     $this->sectionServes = $sectionServes;
    }
+
     public function index()
     {
-        $sections = $this->sectionServes->index();
+        $sections = $this->sectionServes->getAll();
          return $this->apiResponse($sections, "ok" ,200);
 
     }
@@ -38,8 +39,8 @@ class sectionController extends Controller
     
     public function store(sectionRequest $request)
     {
-        $sections = $this->sectionServes->storeSection($request);
-        return $this->apiResponse($sections,'added success fully',200);
+        $section = $this->sectionServes->store($request->validated());
+        return $this->apiResponse($section, 'Added successfully', 201);
     }
 
    
@@ -58,7 +59,7 @@ class sectionController extends Controller
     public function update(Request $request, $id)
     {
 
-            $sections = $this->sectionServes->storeSection($request);
+            $sections = $this->sectionServes->update($id, $request->validated());
 
          
           return $this->apiResponse($sections , 'update successfully', 200);
@@ -66,9 +67,9 @@ class sectionController extends Controller
     }
 
    
-    public function destroy($id)
+    public function destroy(int $id)
     {
-            $sections = $this->sectionServes->storeSection($id);
+            $sections = $this->sectionServes->destroy($id);
 
         return $this->apiResponse($sections,'Delete successfully' , 200);
     }

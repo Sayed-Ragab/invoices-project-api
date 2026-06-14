@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ProductRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\sections;
@@ -21,7 +22,7 @@ class ProductController extends Controller
     
     public function index()
     {
-         $sections = $this->productserves->index();
+         $sections = $this->productserves->getAll();
          return $this->apiResponse($sections, "ok" ,200);
 
     }
@@ -38,9 +39,9 @@ class ProductController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(ProductRequest $request)
     {
-       $products = $this->productserves->store($request);
+       $products = $this->productserves->store($request->validated());
         return $this->apiResponse($products,'added success fully',200);
 
     }
@@ -62,17 +63,11 @@ class ProductController extends Controller
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
+   
+    public function update(ProductRequest $request, $id)
     {
          
-    $products = $this->productserves->update($request,$id);
+    $products = $this->productserves->update($request->validated(),$id);
     return $this->apiResponse($products, 'update successfully', 200);
 
 

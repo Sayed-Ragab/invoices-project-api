@@ -25,9 +25,9 @@ class ProductRequest extends FormRequest
     public function rules()
     {
         return [
-            'product_name' => 'required|string|max:255' , new productRole,
-            'description' => 'nullable|string',
-            'section_id' => 'required|exists:sections,id',
+            'product_name' => ['required','string','max:255'],
+            'description' => ['nullable','string'],
+            'section_id' =>  ['required', 'exists:sections,id'],
 
         ];
     }
