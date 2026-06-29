@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\sectionRequest;
 use App\Models\sections;
-use App\Services\sectionServes;
+use App\Services\SectionServices;
 use App\Traits\ApiTrait;
 use Illuminate\Http\Request;
 
@@ -13,14 +13,14 @@ class sectionController extends Controller
 {
    use ApiTrait;
 
-   public function __construct(protected SectionServes $sectionServes)
+   public function __construct(protected SectionServices $sectionServes)
    {
     $this->sectionServes = $sectionServes;
    }
 
     public function index()
     {
-        $sections = $this->sectionServes->getAll();
+        $sections = $this->sectionServes->index();
          return $this->apiResponse($sections, "ok" ,200);
 
     }
@@ -56,7 +56,7 @@ class sectionController extends Controller
     }
 
  
-    public function update(Request $request, $id)
+    public function update(sectionRequest $request, $id)
     {
 
             $sections = $this->sectionServes->update($id, $request->validated());

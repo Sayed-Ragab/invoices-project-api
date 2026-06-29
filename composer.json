@@ -7,10 +7,12 @@
     "require": {
         "php": "^8.0.2",
         "guzzlehttp/guzzle": "^7.2",
-        "laravel/framework": "^13.0",
+        "laravel/framework": "^9.0",
         "laravel/sanctum": "^3.0",
         "laravel/tinker": "^2.7",
         "php-open-source-saver/jwt-auth": "^2.2",
+        "spatie/laravel-permission": "^6.25",
+        "spatie/laravel-query-builder": "^5.7",
         "tymon/jwt-auth": "^2.3"
     },
     "require-dev": {

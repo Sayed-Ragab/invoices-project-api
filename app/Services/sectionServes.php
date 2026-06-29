@@ -2,33 +2,42 @@
 
 namespace App\Services;
 
+use App\Http\Requests\sectionRequest;
 use App\Models\sections;
-use App\Repositories\Interfaces\SectionsRepositoryInterfaceInterFace;
+use GuzzleHttp\Psr7\Request;
 
-class SectionServes
+class SectionServices
 {
-    public function __construct(
-        protected SectionsRepositoryInterfaceInterFace $sectionRepository
-    ) {}
-
-       public function getAll()
-    {
-        return $this->sectionRepository->getAll();
+    public function index(){
+         return sections::all();
     }
+    public function store(sectionRequest $request){
 
-    public function store(array $data)
-    {
-        return $this->sectionRepository->store($data);
+            $sections =   sections::create([
+                'name' => $request->name,
+                'note' => $request->note,
+               
+
+            ]);
+            return $sections;
+
     }
+    public function update(sectionRequest $request,$id){
 
-    public function update(int $id, array $data)
-    {
-        return $this->sectionRepository->update($id, $data);
+      $sections = sections::find($id);
+      $sections->update([
+        'name' => $request->name,
+        'note' => $request->note,
+      ]);
+       return $sections;
     }
+    public function destroy($id){
+        
+        $sections = sections::findOrFail($id);
+        $sections->delete();
 
-    public function destroy(int $id)
-    {
-        return $this->sectionRepository->destroy($id);
+        return $sections;
+
     }
 }
 

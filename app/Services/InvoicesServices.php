@@ -4,22 +4,25 @@ namespace App\Services;
 
 use App\Http\Requests\invoicesRequest;
 use App\Models\invoice_attachments;
-use App\Models\invoices;
 use App\Models\invoices_details;
-use App\Repositories\Interfaces\InvoiceRepositoryInterface;
+use App\Models\invoices;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
-class InvoicesServices
+class invoicesServices
 {
-    public function __construct( protected InvoiceRepositoryInterface $invoiceRepo) {}
-
 
     public function index()
     {
-        return $this->invoiceRepo->getAll();
+      $invoices = Cache::remember('all_invoices',3000,function(){
+         return DB::table('invoices')->get();
+        });
+
+        return $invoices;
     }
 
-    public function storeInvoice(invoicesRequest $request): invoices
+    public function storeinvoices(invoicesRequest $request): invoices
     {
         $financials = $this->calculateFinancials(
             $request->Amount_Commission,
@@ -27,9 +30,9 @@ class InvoicesServices
             $request->Discount
         );
 
-        $invoice = $this->invoiceRepo->create([
-            'invoice_number'    => $request->invoice_number,
-            'invoice_Date'      => $request->invoice_Date,
+        $invoices = invoices::create([
+            'invoices_number'    => $request->invoices_number,
+            'invoices_Date'      => $request->invoices_Date,
             'Due_date'          => $request->Due_date,
             'product'           => $request->product,
             'section_id'        => $request->section_id,
@@ -44,7 +47,7 @@ class InvoicesServices
             'note'              => $request->note,
         ]);
 
-        $this->createInvoiceDetail($invoice, [
+        $this->createinvoicesDetail($invoices, [
             'status'       => 'Unpaid',
             'value_status' => 2,
             'section'      => $request->section,
@@ -52,57 +55,62 @@ class InvoicesServices
         ]);
 
         if ($request->hasFile('pic')) {
-            $this->storeAttachment($request, $invoice);
+            $this->storeAttachment($request, $invoices);
         }
+        Cache::forget('all_invoices');
 
-        return $invoice;
+        return $invoices;
     }
 
-    public function showInvoice(int $id): ?array
+    public function showinvoices($id): ?array
     {
-        $invoice = $this->invoiceRepo->findWithRelations($id);
+       $invoices = Cache::remember(
+    'invoices'.$id,
+    now()->addMinutes(30),
+    function () use($id){
+        return invoices::with(['invoices_details', 'attachments'])->find($id);
+    }
+);
 
-        if (!$invoice) {
+        if (!$invoices) {
             return null;
         }
 
         return [
-            'id'                => $invoice->id,
-            'invoice_number'    => $invoice->invoice_number,
-            'invoice_Date'      => $invoice->invoice_Date,
-            'Due_date'          => $invoice->Due_date,
-            'product'           => $invoice->product,
-            'section_id'        => $invoice->section_id,
-            'Amount_collection' => $invoice->Amount_collection,
-            'Amount_Commission' => $invoice->Amount_Commission,
-            'Discount'          => $invoice->Discount,
-            'Value_VAT'         => $invoice->Value_VAT,
-            'Rate_VAT'          => $invoice->Rate_VAT,
-            'Total'             => $invoice->Total,
-            'Status'            => $invoice->Status,
-            'value_status'      => $invoice->value_status,
-            'note'              => $invoice->note,
-            'payment_date'      => $invoice->payment_date,
-            'created_at'        => $invoice->created_at,
+            'id'                => $invoices->id,
+            'invoices_number'    => $invoices->invoices_number,
+            'invoices_Date'      => $invoices->invoices_Date,
+            'Due_date'          => $invoices->Due_date,
+            'product'           => $invoices->product,
+            'section_id'        => $invoices->section_id,
+            'Amount_collection' => $invoices->Amount_collection,
+            'Amount_Commission' => $invoices->Amount_Commission,
+            'Discount'          => $invoices->Discount,
+            'Value_VAT'         => $invoices->Value_VAT,
+            'Rate_VAT'          => $invoices->Rate_VAT,
+            'Total'             => $invoices->Total,
+            'Status'            => $invoices->Status,
+            'value_status'      => $invoices->value_status,
+            'note'              => $invoices->note,
+            'payment_date'      => $invoices->payment_date,
+            'created_at'        => $invoices->created_at,
 
-            'invoice_details' => $invoice->invoice_details->map(fn($detail) => [
+            'invoices_details' => $invoices->invoices_details->map(fn($detail) => [
                 'id'      => $detail->id,
                 'product' => $detail->product,
             ]),
 
-            'attachments' => $invoice->attachments->map(fn($attachment) => [
+            'attachments' => $invoices->attachments->map(fn($attachment) => [
                 'id'        => $attachment->id,
                 'file_name' => $attachment->file_name,
-                'file_url'  => asset('Attachments/' . $attachment->invoice_number . '/' . $attachment->file_name),
+                'file_url'  => asset('Attachments/' . $attachment->invoices_number . '/' . $attachment->file_name),
             ]),
         ];
     }
 
-    public function updateInvoice(Request $request, int $id): invoices
+    public function updateinvoices(Request $request, int $id): invoices
     {
-        $invoice = $this->invoiceRepo->findById($id);
-
-        abort_if(!$invoice, 404, 'Invoice not found');
+        $invoices = invoices::findOrFail($id);
 
         $financials = $this->calculateFinancials(
             $request->Amount_Commission,
@@ -110,9 +118,9 @@ class InvoicesServices
             $request->Discount
         );
 
-        return $this->invoiceRepo->update($invoice, [
-            'invoice_number'    => $request->invoice_number,
-            'invoice_Date'      => $request->invoice_Date,
+        $invoices->update([
+            'invoices_number'    => $request->invoices_number,
+            'invoices_Date'      => $request->invoices_Date,
             'Due_date'          => $request->Due_date,
             'product'           => $request->product,
             'section_id'        => $request->section_id,
@@ -124,22 +132,22 @@ class InvoicesServices
             'Total'             => $financials['total'],
             'note'              => $request->note,
         ]);
+
+        return $invoices;
     }
 
-    public function changeInvoiceStatus(int $id, Request $request): invoices
+    public function changeinvoicesStatus(int $id, Request $request): invoices
     {
-        $invoice = $this->invoiceRepo->findById($id);
-
-        abort_if(!$invoice, 404, 'Invoice not found');
+        $invoices = invoices::findOrFail($id);
 
         if ($request->status === 'paid') {
-            $this->invoiceRepo->update($invoice, [
+            $invoices->update([
                 'value_status' => 1,
                 'Status'       => 'paid',
                 'payment_date' => $request->payment_date,
             ]);
 
-            $this->createInvoiceDetail($invoice, [
+            $this->createinvoicesDetail($invoices, [
                 'status'       => 'paid',
                 'value_status' => 1,
                 'section'      => $request->section,
@@ -148,52 +156,48 @@ class InvoicesServices
             ]);
         }
 
-        return $invoice->fresh();
+        return $invoices->fresh();
     }
 
-    public function destroyInvoice(int $id): ?invoices
+    public function destroyinvoices(int $id): ?invoices
     {
-        $invoice = $this->invoiceRepo->findById($id);
+        $invoices = invoices::find($id);
 
-        if (!$invoice) {
+        if (!$invoices) {
             return null;
         }
 
         $this->deleteAttachmentFiles($id);
+        $invoices->forceDelete();
 
-        $this->invoiceRepo->forceDelete($invoice);
-
-        return $invoice;
+        return $invoices;
     }
 
-    public function archiveInvoice(int $id): ?invoices
+    public function archiveinvoices(int $id): ?invoices
     {
-        $invoice = $this->invoiceRepo->findById($id);
+        $invoices = invoices::find($id);
 
-        if (!$invoice) {
+        if (!$invoices) {
             return null;
         }
 
-        $this->invoiceRepo->softDelete($invoice);
+        $invoices->delete(); // Soft Delete
 
-        return $invoice;
+        return $invoices;
     }
 
-    public function printInvoice(int $id): ?invoices
+    public function printinvoices(int $id): ?invoices
     {
-        return $this->invoiceRepo->findById($id);
+        return invoices::find($id);
     }
 
- 
 
-    private function calculateFinancials(
-        float $amountCommission,
-        float $rateVat,
-        float $discount
-    ): array {
+
+    private function calculateFinancials(float $amountCommission, float $rateVat, float $discount): array
+    {
         $commissionAfterDiscount = $amountCommission - $discount;
-        $valueVat = $commissionAfterDiscount * $rateVat / 100;
-        $total    = round($valueVat + $commissionAfterDiscount, 2);
+        $valueVat                = $commissionAfterDiscount * $rateVat / 100;
+        $total                   = round($valueVat + $commissionAfterDiscount, 2);
 
         return [
             'value_vat' => $valueVat,
@@ -201,35 +205,35 @@ class InvoicesServices
         ];
     }
 
-    private function createInvoiceDetail(invoices $invoice, array $extra)
+    private function createinvoicesDetail(invoices $invoices, array $extra): invoices_details
     {
         return invoices_details::create(array_merge([
-            'invoices_id'    => $invoice->id,
-            'invoice_number' => $invoice->invoice_number,
-            'product'        => $invoice->product,
+            'invoicess_id'    => $invoices->id,
+            'invoices_number' => $invoices->invoices_number,
+            'product'        => $invoices->product,
         ], $extra));
     }
 
-    private function storeAttachment(Request $request, invoices $invoice): void
+    private function storeAttachment(Request $request, invoices $invoices): void
     {
         $file     = $request->file('pic');
         $filename = $file->getClientOriginalName();
 
-        $file->move(public_path('Attachments/' . $invoice->invoice_number), $filename);
+        $file->move(public_path('Attachments/' . $invoices->invoices_number), $filename);
 
-        invoice_attachments::create([
+        invoices_details::create([
             'file_name'      => $filename,
-            'invoice_number' => $invoice->invoice_number,
-            'invoice_id'     => $invoice->id,
+            'invoices_number' => $invoices->invoices_number,
+            'invoices_id'     => $invoices->id,
         ]);
     }
 
-    private function deleteAttachmentFiles(int $invoiceId): void
+    private function deleteAttachmentFiles(int $invoicesId): void
     {
-        $attachment = invoice_attachments::where('invoice_id', $invoiceId)->first();
+        $attachment = invoice_attachments::where('invoices_id', $invoicesId)->first();
 
-        if ($attachment && !empty($attachment->invoice_number)) {
-            $directory = public_path('Attachments/' . $attachment->invoice_number);
+        if ($attachment && !empty($attachment->invoices_number)) {
+            $directory = public_path('Attachments/' . $attachment->invoices_number);
             if (is_dir($directory)) {
                 array_map('unlink', glob("$directory/*.*"));
                 rmdir($directory);

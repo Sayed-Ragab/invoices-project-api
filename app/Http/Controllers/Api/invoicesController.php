@@ -8,6 +8,7 @@ use App\Models\invoice_attachments;
 use App\Models\invoices_details;
 use App\Models\invoices;
 use App\Services\InvoicesServices;
+use App\Services\invoicessServices;
 use App\Traits\ApiTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ class invoicesController extends Controller
 {
     use ApiTrait;
 
-public function __construct(protected InvoicesServices  $invoiceService) 
+public function __construct(protected invoicesServices  $invoiceService) 
     {
         $this->invoiceService = $invoiceService;
     }
@@ -37,7 +38,7 @@ public function __construct(protected InvoicesServices  $invoiceService)
 
     public function store(invoicesRequest $request)
     {
-        $insret = $this->invoiceService->storeInvoice($request);
+        $insret = $this->invoiceService->storeinvoices($request);
      
 
         return $this->apiResponse($insret, 'added Successfully', 200);
@@ -45,10 +46,10 @@ public function __construct(protected InvoicesServices  $invoiceService)
     }
 
    
-public function show($id)
+public function show(int $id)
 {
  
-    $data = $this->invoiceService->showInvoice($id);
+    $data = $this->invoiceService->showinvoices($id);
 
     if (!$data) {
         return $this->apiResponse(
@@ -67,34 +68,28 @@ public function show($id)
         //
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-   public function update(Request $request, $id)
+   
+   public function update(Request $request, int $id)
 {
-    $update = $this->invoiceService->updateInvoice($request, $id);
+    $update = $this->invoiceService->updateinvoices($request, $id);
     
     return $this->apiResponse($update, 'ok', 200);
 }
 
  
-public function change_status($id, Request $request)
+public function change_status(int $id, Request $request)
 {
 
-     $invoice = $this->invoiceService->changeInvoiceStatus($id, $request);
+     $invoice = $this->invoiceService->changeinvoicesStatus($id, $request);
 
  
     return $this->apiResponse($invoice, 'ok', 200);
 }
 
 
-    public function destroy($id)
+    public function destroy(int $id)
     {
-      $invoices = $this->invoiceService->destroyInvoice($id);
+      $invoices = $this->invoiceService->destroyinvoices($id);
 
       if (!$invoices) {
         return $this->apiResponse(null, 'not found', 404);
@@ -105,9 +100,9 @@ public function change_status($id, Request $request)
     }
 
 
-    public function archive($id)
+    public function archive(int $id)
     {
-       $invoice = $this->invoiceService->archiveInvoice($id);
+       $invoice = $this->invoiceService->archiveinvoices($id);
        
        if (!$invoice) {
             return $this->apiResponse(null,'data not found ',404);
@@ -119,9 +114,9 @@ public function change_status($id, Request $request)
 
     
 
-    public function Print_invoice($id)
+    public function Print_invoice(int $id)
     {
-       $invoices = $this->invoiceService->printInvoice($id);
+       $invoices = $this->invoiceService->printinvoices($id);
         if (!$invoices) {
             return $this->apiResponse(null,'data not found',404);
         }

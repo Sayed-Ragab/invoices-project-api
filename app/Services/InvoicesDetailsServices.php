@@ -2,10 +2,17 @@
 
 namespace App\Services;
 
+use App\Models\invoice_attachments;
 use Illuminate\Support\Facades\Storage;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class InvoicesDetailsServices{
- 
+ public function index(){
+    $invoices = QueryBuilder::for(invoice_attachments::class)
+    ->allowedFilters('status', 'values_status')
+    ->get();
+    return $invoices;
+ }
   public function open_file($invoice_number, $file_name)
     {
     $filePath = $invoice_number . '/' . $file_name;

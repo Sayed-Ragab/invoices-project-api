@@ -8,21 +8,21 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\sections;
 use App\Models\products;
-use App\Services\productServes;
+use App\Services\productServices;
 use App\Traits\ApiTrait;
 
 class ProductController extends Controller
 {
     use ApiTrait;
 
-    public function __construct(protected productServes $productserves)
+    public function __construct(protected productServices $productservices)
     {
-        $this->productserves = $productserves;
+        $this->productservices = $productservices;
     }
     
     public function index()
     {
-         $sections = $this->productserves->getAll();
+         $sections = $this->productservices->index();
          return $this->apiResponse($sections, "ok" ,200);
 
     }
@@ -33,15 +33,10 @@ class ProductController extends Controller
         //
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
+    
     public function store(ProductRequest $request)
     {
-       $products = $this->productserves->store($request->validated());
+       $products = $this->productservices->store($request->validated());
         return $this->apiResponse($products,'added success fully',200);
 
     }
@@ -67,7 +62,7 @@ class ProductController extends Controller
     public function update(ProductRequest $request, $id)
     {
          
-    $products = $this->productserves->update($request->validated(),$id);
+    $products = $this->productservices->update($request->validated(),$id);
     return $this->apiResponse($products, 'update successfully', 200);
 
 
@@ -81,7 +76,7 @@ class ProductController extends Controller
      */
     public function destroy($id)
     {
-          $destroy = $this->productserves->destroy($id);
+          $destroy = $this->productservices->destroy($id);
 
         return $this->apiResponse($destroy,'Delete successfully' , 200);
     }

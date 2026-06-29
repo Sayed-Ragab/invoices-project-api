@@ -4,33 +4,51 @@
 namespace App\Services;
 
 use App\Models\products;
-use App\Repositories\Interfaces\ProductRepositoryInterfaceInterFace;
+use App\Models\sections;
 use Illuminate\Support\Facades\DB;
 
-class productServes{
-       public function __construct(
-        protected ProductRepositoryInterfaceInterFace $productRepository
-    ) {}
+class productServices{
+     
+public function index(){
 
-    public function getAll()
-    {
-        return $this->productRepository->getAll();
-    }
+ return products::with('section')->get();
+}
 
-     public function store(array $data)
-    {
-        return $this->productRepository->store($data);
-    }
+public function store($request){
+ $products = products::create([
+            'product_name' => $request->product_name,
+            'section_id' => $request->section_id,
+            'description' => $request->description,
+        ]);
+        return $products;
+}
 
-   public function update(int $id, array $data)
-    {
-        return $this->productRepository->update($id, $data);
-    }
+public function update($request){
+$id = sections::where('name', $request->name)->first()->id;
 
-    public function destroy(int $id)
-    {
-        return $this->productRepository->destroy($id);
-    }
+       $products = products::findOrFail($request->id);
+
+       $products->update([
+       'Product_name' => $request->Product_name,
+       'description' => $request->description,
+       'section_id' => $id,
+       ]);
+
+       return $products;
+
+}
+public function destroy($request){
+ 
+  $products = products::findOrFail($request->id);
+    $products->delete();
+
+    return $products;
+}
+
+
+
+    
+
 
 
 

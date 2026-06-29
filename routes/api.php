@@ -51,6 +51,7 @@ Route::get('/print-invoices/{id}','Print_invoice');
 
 Route::controller(invoicesDetailsController::class)->group(function(){
 Route::get('/invoices/{invoice_number}/{file_name}','open_file');
+Route::get('/filter-invoices','index');
 });
 
 Route::controller(invoicesArchiveController::class)->group(function(){
